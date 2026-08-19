@@ -176,9 +176,48 @@ function clearTokenCache() {
   cachedExpiresAtMs = 0;
 }
 
+async function tnhimsApiCall(requestJson) {
+  try {
+    const headers = {
+      "Content-Type": requestJson.contentType || "application/json",
+      "X-API-KEY": requestJson.apiKey || "REGISTRATION-KEY-2025",
+    };
+
+    if (requestJson.token) {
+      const tokenResult = await getToken();
+      headers["Authorization"] = `Bearer ${tokenResult.token}`;
+    }
+
+    const axiosConfig = { headers };
+
+    if (requestJson.body != null) {
+      axiosConfig.data = requestJson.body;
+    }
+
+    const response = await axios({
+      method: requestJson.method || "POST",
+      url: requestJson.url,
+      ...axiosConfig,
+    });
+
+    return {
+      success: true,
+      data: response.data,
+      message: "API call successful",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      data: error.response?.data || error.message,
+      message: "API call failed",
+    };
+  }
+}
+
 module.exports = {
   loginWithCredentials,
   getToken,
   savePatientDetails,
   clearTokenCache,
+  tnhimsApiCall,
 };
