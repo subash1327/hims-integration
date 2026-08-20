@@ -3,7 +3,7 @@ const { tnhimsApiCall } = require("../services/hims.service");
 async function callHims(req, res) {
   const result = await tnhimsApiCall(req.body || {});
 
-  if (!result.success && result.message === "URL is required in body") {
+  if (!result.success && result.message === "URL is required") {
     return res.status(400).json(result);
   }
 

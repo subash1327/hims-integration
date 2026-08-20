@@ -176,21 +176,39 @@ function clearTokenCache() {
   cachedExpiresAtMs = 0;
 }
 
+function toRequestData(body, contentType) {
+  if (body == null) return undefined;
+
+  const isForm =
+    typeof contentType === "string" &&
+    contentType.includes("application/x-www-form-urlencoded");
+
+  if (isForm && typeof body === "object" && !(body instanceof URLSearchParams)) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(body)) {
+      params.append(key, value ?? "");
+    }
+    return params.toString();
+  }
+
+  return body;
+}
+
 async function tnhimsApiCall(requestJson) {
   try {
-    const requestBody = requestJson.body;
-    const url = requestBody?.url;
+    const url = requestJson.url;
 
     if (!url) {
       return {
         success: false,
         data: null,
-        message: "URL is required in body",
+        message: "URL is required",
       };
     }
 
+    const contentType = requestJson.contentType || "application/json";
     const headers = {
-      "Content-Type": requestJson.contentType || "application/json",
+      "Content-Type": contentType,
       "X-API-KEY": requestJson.apiKey || "REGISTRATION-KEY-2025",
     };
 
@@ -207,13 +225,7 @@ async function tnhimsApiCall(requestJson) {
     }
 
     const axiosConfig = { headers };
-
-    const payload =
-      requestBody.body ??
-      (() => {
-        const { url: _url, body: nestedBody, ...rest } = requestBody;
-        return nestedBody ?? (Object.keys(rest).length ? rest : undefined);
-      })();
+    const payload = toRequestData(requestJson.body, contentType);
 
     if (payload != null) {
       axiosConfig.data = payload;
