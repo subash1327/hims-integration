@@ -178,6 +178,17 @@ function clearTokenCache() {
 
 async function tnhimsApiCall(requestJson) {
   try {
+    const requestBody = requestJson.body;
+    const url = requestBody?.url;
+
+    if (!url) {
+      return {
+        success: false,
+        data: null,
+        message: "URL is required in body",
+      };
+    }
+
     const headers = {
       "Content-Type": requestJson.contentType || "application/json",
       "X-API-KEY": requestJson.apiKey || "REGISTRATION-KEY-2025",
@@ -185,18 +196,32 @@ async function tnhimsApiCall(requestJson) {
 
     if (requestJson.token) {
       const tokenResult = await getToken();
+      if (!tokenResult.success) {
+        return {
+          success: false,
+          data: tokenResult.message,
+          message: "API call failed",
+        };
+      }
       headers["Authorization"] = `Bearer ${tokenResult.token}`;
     }
 
     const axiosConfig = { headers };
 
-    if (requestJson.body != null) {
-      axiosConfig.data = requestJson.body;
+    const payload =
+      requestBody.body ??
+      (() => {
+        const { url: _url, body: nestedBody, ...rest } = requestBody;
+        return nestedBody ?? (Object.keys(rest).length ? rest : undefined);
+      })();
+
+    if (payload != null) {
+      axiosConfig.data = payload;
     }
 
     const response = await axios({
       method: requestJson.method || "POST",
-      url: requestJson.url,
+      url,
       ...axiosConfig,
     });
 

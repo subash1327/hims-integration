@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const { config } = require("./config");
 const { login } = require("./controllers/auth.controller");
+const { callHims } = require("./controllers/hims.controller");
 const { savePatient } = require("./controllers/registration.controller");
 const { errorHandler } = require("./middleware/errorHandler");
 
@@ -21,6 +22,8 @@ app.get("/health", (req, res) => {
 
 app.post("/api/auth/login", login);
 app.post("/HisServicesMobileApp/api/auth/login", login);
+
+app.post("/api/hims/call", callHims);
 
 app.post("/api/patients/register", savePatient);
 app.post("/registrationServices/savePatientDetails", savePatient);
