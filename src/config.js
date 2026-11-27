@@ -14,7 +14,7 @@ const config = {
   hims: {
     baseUrl: required(
       "HIMS_BASE_URL",
-      "https://tnhmis.uat.dcservices.in/HisServicesMobileApp"
+      "https://tnhmis.prd.dcservices.in/HisServicesMobileApp"
     ).replace(/\/$/, ""),
     username: required("HIMS_USERNAME"),
     password: required("HIMS_PASSWORD"),
